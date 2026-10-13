@@ -1,0 +1,63 @@
+name: Startup commands
+
+on:
+  push:
+    paths:
+      - Makefile
+      - tests/test_makefile.py
+      - .github/workflows/startup.yml
+      - frontend/package*.json
+      - frontend/scripts/serve-static.mjs
+  pull_request:
+    paths:
+      - Makefile
+      - tests/test_makefile.py
+      - .github/workflows/startup.yml
+      - frontend/package*.json
+      - frontend/scripts/serve-static.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  startup:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            make: make
+          - os: macos-latest
+            make: gmake
+          - os: windows-latest
+            make: make
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      MAKE_EXE: ${{ matrix.make }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install GNU Make on macOS
+        if: runner.os == 'macOS'
+        run: brew install make
+      - name: Install native GNU Make on Windows
+        if: runner.os == 'Windows'
+        run: choco install make --yes --no-progress
+      - name: Verify GNU Make version
+        shell: bash
+        run: '"$MAKE_EXE" --version'
+      - name: Exercise startup and cleanup in isolated directories
+        run: python -B tests/test_makefile.py
+      - name: Build real frontend through Make
+        shell: bash
+        run: '"$MAKE_EXE" build'
+      - name: Check frontend types
+        working-directory: frontend
+        run: npm run lint
