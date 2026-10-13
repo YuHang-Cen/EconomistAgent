@@ -25,13 +25,6 @@ export type ApiEnvelope<T> =
       timestamp: string;
     };
 
-export interface ModelConfig {
-  provider?: string;
-  modelName?: string;
-  apiBase?: string;
-  apiKey?: string;
-}
-
 export interface AuthorVM {
   authorId: string;
   authorName: string;

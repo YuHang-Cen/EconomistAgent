@@ -5,7 +5,6 @@ import type {
   DocumentVM,
   JobListVM,
   JobVM,
-  ModelConfig,
   OutputContentVM,
   OutputTypeVM,
   SegmentVM,
@@ -162,14 +161,9 @@ export function deleteSegment(
   );
 }
 
-export function createSkillsJob(
-  authorId: string,
-  modelConfig?: ModelConfig
-): Promise<{ jobId: string }> {
-  const body = modelConfig ? JSON.stringify({ modelConfig }) : undefined;
+export function createSkillsJob(authorId: string): Promise<{ jobId: string }> {
   return apiRequest<{ jobId: string }>(`/authors/${authorId}/jobs/skills`, {
     method: "POST",
-    body,
   });
 }
 
@@ -188,13 +182,11 @@ export function deleteMainSkillSection(
 export function createAnswerJob(input: {
   authorId: string;
   query: string;
-  modelConfig?: ModelConfig;
 }): Promise<{ jobId: string }> {
   return apiRequest<{ jobId: string }>(`/authors/${input.authorId}/jobs/answer`, {
     method: "POST",
     body: JSON.stringify({
       query: input.query,
-      modelConfig: input.modelConfig,
     }),
   });
 }

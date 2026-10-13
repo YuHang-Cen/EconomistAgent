@@ -24,7 +24,7 @@ import {
   uploadAuthorAvatar,
   uploadDocumentFile,
 } from "./api";
-import type { AnswerVM, Author, Chapter, Job, ModelConfig, Segment } from "./types";
+import type { AnswerVM, Author, Chapter, Job, Segment } from "./types";
 import { parseAnswerJson } from "./api/outputParser";
 import AnalysisSidebar from "./components/AnalysisSidebar";
 import AnalysisView from "./components/AnalysisView";
@@ -36,7 +36,6 @@ import MethodologyView from "./components/MethodologyView";
 import Navbar from "./components/Navbar";
 import SegmentSidebar from "./components/SegmentSidebar";
 import SegmentView from "./components/SegmentView";
-import SettingsModal, { RuntimeSettingsState } from "./components/SettingsModal";
 import Sidebar from "./components/Sidebar";
 import { UI_ANALYSIS_ONLY } from "./config/ui";
 import {
@@ -56,30 +55,6 @@ interface SkillOutputs {
 interface SegmentSnapshot {
   chapters: Chapter[];
   segments: Segment[];
-}
-
-const EMPTY_SETTINGS: RuntimeSettingsState = {
-  skillsModel: {
-    provider: "",
-    modelName: "",
-    apiBase: "",
-    apiKey: "",
-  },
-  answerModel: {
-    provider: "",
-    modelName: "",
-    apiBase: "",
-    apiKey: "",
-  },
-};
-
-function toModelConfigOrUndefined(model: RuntimeSettingsState["skillsModel"]): ModelConfig | undefined {
-  const next: ModelConfig = {};
-  if (model.provider.trim()) next.provider = model.provider.trim();
-  if (model.modelName.trim()) next.modelName = model.modelName.trim();
-  if (model.apiBase.trim()) next.apiBase = model.apiBase.trim();
-  if (model.apiKey.trim()) next.apiKey = model.apiKey.trim();
-  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 function getJobById(history: Record<string, Job[]>, authorId: string | null, jobId: string | null): Job | null {
@@ -103,8 +78,6 @@ function filterReadableAnswerJobs(jobs: Job[]): Job[] {
 export default function App() {
   const [activeTab, setActiveTab] = useState<Tab>(UI_ANALYSIS_ONLY ? "answer" : "landing");
   const [isCreateAuthorOpen, setCreateAuthorOpen] = useState(false);
-  const [isSettingsOpen, setSettingsOpen] = useState(false);
-  const [runtimeSettings, setRuntimeSettings] = useState<RuntimeSettingsState>(EMPTY_SETTINGS);
 
   const [authors, setAuthors] = useState<Author[]>([]);
   const [documentsByAuthor, setDocumentsByAuthor] = useState<Record<string, Array<any>>>({});
@@ -674,10 +647,7 @@ export default function App() {
     if (!selectedMethodologyAuthorId) return;
     try {
       setMethodologyGenerating(true);
-      const created = await createSkillsJob(
-        selectedMethodologyAuthorId,
-        toModelConfigOrUndefined(runtimeSettings.skillsModel)
-      );
+      const created = await createSkillsJob(selectedMethodologyAuthorId);
       const finalJob = await pollJob(created.jobId, {
         onProgress(job) {
           setMethodologyRunningJob(job);
@@ -743,7 +713,6 @@ export default function App() {
       const created = await createAnswerJob({
         authorId: selectedAnalysisAuthorId,
         query: answerQuery.trim(),
-        modelConfig: toModelConfigOrUndefined(runtimeSettings.answerModel),
       });
       const finalJob = await pollJob(created.jobId, {
         onProgress(job) {
@@ -812,7 +781,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background text-on-background font-body flex flex-col">
-      <Navbar activeTab={activeTab} onTabChange={setActiveTab} onSettingsOpen={() => setSettingsOpen(true)} />
+      <Navbar activeTab={activeTab} onTabChange={setActiveTab} />
 
       <AnimatePresence mode="wait">
         {!UI_ANALYSIS_ONLY && activeTab === "landing" && <LandingPage onStart={() => setActiveTab("archive")} />}
@@ -1019,14 +988,6 @@ export default function App() {
             submitting={creatingAuthor}
             onClose={() => setCreateAuthorOpen(false)}
             onCreate={handleCreateAuthor}
-          />
-        )}
-        {isSettingsOpen && (
-          <SettingsModal
-            isOpen={isSettingsOpen}
-            value={runtimeSettings}
-            onClose={() => setSettingsOpen(false)}
-            onSave={(next) => setRuntimeSettings(next)}
           />
         )}
       </AnimatePresence>

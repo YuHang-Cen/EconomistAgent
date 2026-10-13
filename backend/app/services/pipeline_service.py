@@ -28,7 +28,7 @@ from app.services.answer_with_skills import run_answer_with_skills
 from app.services.direct_api_article import run_direct_api_article
 from app.services.document_status_service import reconcile_stale_processing_documents
 from app.services.extract_paragraphs import run_extract_paragraphs
-from app.services.llm_utils import get_effective_model_config, model_config_override_scope
+from app.services.llm_utils import get_effective_model_config
 from app.services.main_skill import run_main_skill
 from app.services.render import run_render
 from app.services.select_skills import run_select_skills
@@ -904,19 +904,6 @@ def _run_direct_api_article_with_language(
         return run_direct_api_article(query=query)
 
 
-def _load_job_model_config(job: PipelineJob) -> dict[str, Any]:
-    raw = getattr(job, "model_config_json", "{}")
-    if not isinstance(raw, str):
-        return {}
-    try:
-        parsed = json.loads(raw or "{}")
-    except json.JSONDecodeError:
-        return {}
-    if not isinstance(parsed, dict):
-        return {}
-    return parsed
-
-
 def _store_author_skill_artifacts(
     author_id: str,
     snapshot_id: str,
@@ -1374,40 +1361,37 @@ def run_author_skills(session: Session, job: PipelineJob) -> None:
     if not selected_segments:
         raise ValueError("no selected segments found for author_skills")
 
-    model_config = _load_job_model_config(job)
-    llm_metadata: dict[str, str] = {}
-    with model_config_override_scope(model_config):
-        effective_model_config = get_effective_model_config()
-        llm_metadata = {
-            "model_name": effective_model_config["model_name"],
-            "api_base": effective_model_config["api_base"],
-        }
-        method_analysis = _run_analyze_with_language(
-            segments=selected_segments,
-            language=author_language,
-        )
-        method_analysis, _method_analysis_changed = _reconcile_method_analysis(
-            method_analysis,
-            section_contexts=section_contexts,
-            section_id_map={},
-        )
+    effective_model_config = get_effective_model_config()
+    llm_metadata = {
+        "model_name": effective_model_config["model_name"],
+        "api_base": effective_model_config["api_base"],
+    }
+    method_analysis = _run_analyze_with_language(
+        segments=selected_segments,
+        language=author_language,
+    )
+    method_analysis, _method_analysis_changed = _reconcile_method_analysis(
+        method_analysis,
+        section_contexts=section_contexts,
+        section_id_map={},
+    )
 
-        _ensure_not_canceled(session, job)
-        _persist_stage_progress(session=session, job=job, stage=Stage.MAIN_SKILL, progress=55)
-        new_main_skill_json = _run_main_skill_without_drop(
-            method_analysis=method_analysis,
-            language=author_language,
-        )
-        new_main_skills = _safe_main_skills(new_main_skill_json)
+    _ensure_not_canceled(session, job)
+    _persist_stage_progress(session=session, job=job, stage=Stage.MAIN_SKILL, progress=55)
+    new_main_skill_json = _run_main_skill_without_drop(
+        method_analysis=method_analysis,
+        language=author_language,
+    )
+    new_main_skills = _safe_main_skills(new_main_skill_json)
 
-        _ensure_not_canceled(session, job)
-        _persist_stage_progress(session=session, job=job, stage=Stage.SUB_SKILL, progress=70)
-        new_sub_skill_json = _run_sub_skill_with_language(
-            main_skill_json={"main_skills": new_main_skills},
-            method_analysis=method_analysis,
-            language=author_language,
-        )
-        new_sub_skills = _safe_sub_skills(new_sub_skill_json)
+    _ensure_not_canceled(session, job)
+    _persist_stage_progress(session=session, job=job, stage=Stage.SUB_SKILL, progress=70)
+    new_sub_skill_json = _run_sub_skill_with_language(
+        main_skill_json={"main_skills": new_main_skills},
+        method_analysis=method_analysis,
+        language=author_language,
+    )
+    new_sub_skills = _safe_sub_skills(new_sub_skill_json)
 
     remapped_new_main_skills, main_skill_id_mapping = _assign_new_main_skill_ids(
         existing_main_skills=existing_main_skills,
@@ -1525,41 +1509,38 @@ def run_author_answer(session: Session, job: PipelineJob) -> None:
     session.flush()
     _ensure_not_canceled(session, job)
 
-    model_config = _load_job_model_config(job)
-    llm_metadata: dict[str, str] = {}
-    with model_config_override_scope(model_config):
-        effective_model_config = get_effective_model_config()
-        llm_metadata = {
-            "model_name": effective_model_config["model_name"],
-            "api_base": effective_model_config["api_base"],
-        }
-        selection = _run_select_skills_with_language(
-            snapshot_outputs=snapshot_outputs,
-            query=job.query,
-            language=author_language,
-        )
-        selected_section_ids = selection.get("selected_section_ids")
-        has_selected_sections = isinstance(selected_section_ids, list) and bool(
-            selected_section_ids
-        )
-        if not has_selected_sections and not selection.get("selected_section_id"):
-            raise ValueError("no available skill selected for author_answer")
+    effective_model_config = get_effective_model_config()
+    llm_metadata = {
+        "model_name": effective_model_config["model_name"],
+        "api_base": effective_model_config["api_base"],
+    }
+    selection = _run_select_skills_with_language(
+        snapshot_outputs=snapshot_outputs,
+        query=job.query,
+        language=author_language,
+    )
+    selected_section_ids = selection.get("selected_section_ids")
+    has_selected_sections = isinstance(selected_section_ids, list) and bool(
+        selected_section_ids
+    )
+    if not has_selected_sections and not selection.get("selected_section_id"):
+        raise ValueError("no available skill selected for author_answer")
 
-        _ensure_not_canceled(session, job)
-        job.current_stage = Stage.ANSWER.value
-        job.updated_at = _now_iso()
-        answer_json = _run_answer_with_skills_with_language(
-            query=job.query,
-            selected=selection,
-            snapshot_outputs=snapshot_outputs,
-            language=author_language,
-            author_name=author.author_name,
-        )
-        direct_api_article = _run_direct_api_article_with_language(
-            query=job.query,
-            language=author_language,
-            author_name=author.author_name,
-        )
+    _ensure_not_canceled(session, job)
+    job.current_stage = Stage.ANSWER.value
+    job.updated_at = _now_iso()
+    answer_json = _run_answer_with_skills_with_language(
+        query=job.query,
+        selected=selection,
+        snapshot_outputs=snapshot_outputs,
+        language=author_language,
+        author_name=author.author_name,
+    )
+    direct_api_article = _run_direct_api_article_with_language(
+        query=job.query,
+        language=author_language,
+        author_name=author.author_name,
+    )
     generated_at = _now_iso()
     answer_json["generated_at"] = generated_at
     answer_json["model_name"] = llm_metadata.get("model_name", "")

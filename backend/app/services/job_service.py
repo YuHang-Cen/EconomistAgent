@@ -91,37 +91,20 @@ def _serialize_job(job: PipelineJob) -> dict[str, Any]:
     }
 
 
-def _normalize_model_config(model_config: dict[str, Any] | None) -> dict[str, str]:
-    if not isinstance(model_config, dict):
-        return {}
-    normalized: dict[str, str] = {}
-    for key in ["provider", "modelName", "model_name", "apiBase", "api_base", "apiKey", "api_key"]:
-        value = model_config.get(key)
-        if isinstance(value, str) and value.strip():
-            normalized[key] = value.strip()
-    return normalized
-
-
 def _require_model_api_key(
-    model_config: dict[str, Any] | None,
     *,
     language: Any = "english",
 ) -> None:
     """Ensure model API key is available before enqueuing LLM-backed jobs."""
-    with llm_utils.model_config_override_scope(model_config):
-        effective = llm_utils.get_effective_model_config()
+    effective = llm_utils.get_effective_model_config()
     if effective.get("api_key", "").strip():
         return
     normalized_language = normalize_author_language(language)
     if normalized_language == "chinese":
-        detail = (
-            "缺少模型 API Key；请在 backend/.env 配置 DEEPSEEK_API_KEY，"
-            "或在请求中提供 modelConfig.apiKey"
-        )
+        detail = "缺少模型 API Key；请让管理员在 backend/.env 配置 DEEPSEEK_API_KEY"
     else:
         detail = (
-            "missing model api key; set DEEPSEEK_API_KEY in backend/.env "
-            "or provide modelConfig.apiKey in request"
+            "missing model api key; ask the administrator to set DEEPSEEK_API_KEY in backend/.env"
         )
     raise HTTPException(
         status_code=422,
@@ -275,7 +258,6 @@ def execute_document_reload_job(job_id: str) -> None:
 def create_author_skills_job(
     author_id: str,
     auto_run: bool = True,
-    model_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """创建 author_skills 任务并自动入队。"""
     now = _now_iso()
@@ -283,7 +265,7 @@ def create_author_skills_job(
         author = session.get(Author, author_id)
         if author is None:
             raise HTTPException(status_code=404, detail="author not found")
-        _require_model_api_key(model_config, language=getattr(author, "language", None))
+        _require_model_api_key(language=getattr(author, "language", None))
         job = PipelineJob(
             job_id=str(uuid.uuid4()),
             author_id=author_id,
@@ -293,7 +275,7 @@ def create_author_skills_job(
             current_stage=Stage.ANALYZE.value,
             progress=0,
             query=None,
-            model_config_json=json.dumps(_normalize_model_config(model_config)),
+            model_config_json="{}",
             snapshot_id=None,
             outputs_json="{}",
             error_message=None,
@@ -349,7 +331,6 @@ def create_author_answer_job(
     author_id: str,
     query: str,
     auto_run: bool = True,
-    model_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """创建 author_answer 任务并自动入队。"""
     if not query.strip():
@@ -359,7 +340,7 @@ def create_author_answer_job(
         author = session.get(Author, author_id)
         if author is None:
             raise HTTPException(status_code=404, detail="author not found")
-        _require_model_api_key(model_config, language=getattr(author, "language", None))
+        _require_model_api_key(language=getattr(author, "language", None))
         job = PipelineJob(
             job_id=str(uuid.uuid4()),
             author_id=author_id,
@@ -369,7 +350,7 @@ def create_author_answer_job(
             current_stage=Stage.SELECT_SKILLS.value,
             progress=0,
             query=query,
-            model_config_json=json.dumps(_normalize_model_config(model_config)),
+            model_config_json="{}",
             snapshot_id=None,
             outputs_json="{}",
             error_message=None,

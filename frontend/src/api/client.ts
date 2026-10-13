@@ -2,7 +2,6 @@ import type { ApiEnvelope } from "./types";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() ||
   "/api";
-const API_KEY = (import.meta.env.VITE_API_KEY as string | undefined)?.trim() || "";
 const TRANSIENT_HTTP_STATUS = new Set([502, 503, 504]);
 const RETRY_MAX_ATTEMPTS = 5;
 const RETRY_BASE_DELAY_MS = 300;
@@ -33,9 +32,6 @@ function buildHeaders(initHeaders?: HeadersInit, body?: BodyInit | null): Header
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   if (!headers.has("Content-Type") && !isFormData) {
     headers.set("Content-Type", "application/json");
-  }
-  if (API_KEY && !headers.has("X-API-Key")) {
-    headers.set("X-API-Key", API_KEY);
   }
   return headers;
 }

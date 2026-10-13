@@ -45,7 +45,7 @@ export function mapApiErrorToUi(error: unknown): UiError {
         return {
           title: "Model API Key Missing",
           message:
-            "Set DEEPSEEK_API_KEY in backend/.env or provide modelConfig.apiKey before creating skills/answer jobs.",
+            "Ask the administrator to configure DEEPSEEK_API_KEY in backend/.env before creating skills or answer jobs.",
           retryable: false,
         };
       }

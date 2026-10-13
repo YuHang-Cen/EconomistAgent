@@ -1,8 +1,7 @@
-"""Integration tests for author job list API and modelConfig passthrough."""
+"""Integration tests for author job list API and server-side model config behavior."""
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from app.domain.models import PipelineJob
@@ -102,36 +101,18 @@ def test_list_author_jobs_supports_filter_and_cursor(
     assert failed_items[0]["errorMessage"] == "forced-failure"
 
 
-def test_job_create_model_config_passthrough_and_default(
+def test_job_create_persists_empty_model_config(
     client: TestClient,
     monkeypatch: Any,
 ) -> None:
-    """skills/answer create APIs should persist modelConfig or fallback to empty dict."""
+    """Skills and answer jobs use the server's model settings."""
     monkeypatch.setattr(job_service, "_dispatch_job", lambda *args, **kwargs: None)
     author_id = _create_author(client, "Author Model Config")
 
-    skills_job = client.post(
-        f"/api/authors/{author_id}/jobs/skills",
-        json={
-            "modelConfig": {
-                "provider": "deepseek",
-                "modelName": "deepseek-chat",
-                "apiBase": "https://api.deepseek.com",
-                "apiKey": "sk-test-skills",
-            }
-        },
-    ).json()["data"]["jobId"]
+    skills_job = client.post(f"/api/authors/{author_id}/jobs/skills").json()["data"]["jobId"]
     answer_job = client.post(
         f"/api/authors/{author_id}/jobs/answer",
-        json={
-            "query": "what is inflation",
-            "modelConfig": {
-                "provider": "openai",
-                "modelName": "gpt-4.1-mini",
-                "apiBase": "https://api.openai.com",
-                "apiKey": "sk-test-answer",
-            },
-        },
+        json={"query": "what is inflation"},
     ).json()["data"]["jobId"]
     default_job = client.post(f"/api/authors/{author_id}/jobs/skills").json()["data"]["jobId"]
 
@@ -141,21 +122,23 @@ def test_job_create_model_config_passthrough_and_default(
         default = session.get(PipelineJob, default_job)
         assert skills is not None and answer is not None and default is not None
 
-        skills_cfg = json.loads(skills.model_config_json)
-        answer_cfg = json.loads(answer.model_config_json)
-        default_cfg = json.loads(default.model_config_json)
+        assert skills.model_config_json == "{}"
+        assert answer.model_config_json == "{}"
+        assert default.model_config_json == "{}"
 
-    assert skills_cfg.get("provider") == "deepseek"
-    assert skills_cfg.get("model_name") == "deepseek-chat"
-    assert skills_cfg.get("api_base") == "https://api.deepseek.com"
-    assert skills_cfg.get("api_key") == "sk-test-skills"
 
-    assert answer_cfg.get("provider") == "openai"
-    assert answer_cfg.get("model_name") == "gpt-4.1-mini"
-    assert answer_cfg.get("api_base") == "https://api.openai.com"
-    assert answer_cfg.get("api_key") == "sk-test-answer"
-
-    assert default_cfg == {}
+def test_answer_job_rejects_removed_model_config_field(client: TestClient) -> None:
+    """The answer endpoint rejects request-level model settings."""
+    author_id = _create_author(client, "Author Removed Model Config")
+    response = client.post(
+        f"/api/authors/{author_id}/jobs/answer",
+        json={
+            "query": "what is inflation",
+            "modelConfig": {"provider": "openai", "modelName": "gpt-4.1-mini"},
+        },
+    )
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "INVALID_ARGUMENT"
 
 
 def test_job_create_requires_api_key_when_missing(client: TestClient, monkeypatch: Any) -> None:

@@ -1,10 +1,9 @@
-import { Search, UserCircle, Settings } from 'lucide-react';
+import { Search, UserCircle } from 'lucide-react';
 import { UI_ANALYSIS_ONLY } from '../config/ui';
 
 interface NavbarProps {
   activeTab: 'archive' | 'analysis' | 'methodology' | 'answer' | 'landing';
   onTabChange: (tab: 'archive' | 'analysis' | 'methodology' | 'answer' | 'landing') => void;
-  onSettingsOpen: () => void;
 }
 
 type NavItem = {
@@ -12,7 +11,7 @@ type NavItem = {
   label: string;
 };
 
-export default function Navbar({ activeTab, onTabChange, onSettingsOpen }: NavbarProps) {
+export default function Navbar({ activeTab, onTabChange }: NavbarProps) {
   const showSearch = !UI_ANALYSIS_ONLY && activeTab === 'archive';
 
   const navItems = [
@@ -62,10 +61,6 @@ export default function Navbar({ activeTab, onTabChange, onSettingsOpen }: Navba
             </div>
           )}
           <UserCircle className="w-6 h-6 text-on-background cursor-pointer active:opacity-70" />
-          <Settings 
-            onClick={onSettingsOpen}
-            className="w-6 h-6 text-on-background cursor-pointer active:opacity-70 hover:text-primary transition-colors" 
-          />
         </div>
       </div>
     </nav>

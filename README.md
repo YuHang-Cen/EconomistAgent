@@ -97,7 +97,7 @@ DEEPSEEK_API_KEY=你的密钥
 
 服务可以在没有模型密钥的情况下启动，但创建需要模型的任务时会返回 `422 INVALID_ARGUMENT`。
 
-后端接口认证默认为关闭。如果在 `backend/.env` 设置了 `API_KEY`，还需在 `frontend/.env` 设置相同的 `VITE_API_KEY`。
+后端接口认证默认为关闭。内置前端不会发送 `X-API-Key`，使用内置前端时请保持 `backend/.env` 中的 `API_KEY` 为空；模型密钥只在服务端配置。
 
 ## 后台任务说明
 
