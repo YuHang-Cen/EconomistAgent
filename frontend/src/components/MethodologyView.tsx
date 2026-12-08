@@ -345,7 +345,7 @@ export default function MethodologyView({
 
             {/* Sub Skills 列表 */}
             <section>
-              <h3 className="text-xs font-label text-primary uppercase tracking-[0.2em] mb-6 font-bold">Sub-Competencies</h3>
+              <h3 className="text-xs font-label text-primary uppercase tracking-[0.2em] mb-6 font-bold">sub-skills</h3>
               <div className="space-y-3">
                 {selectedSubSkills.length === 0 ? (
                   <p className="text-[10px] text-outline-variant italic uppercase tracking-widest">Select a main skill to reveal sub-patterns.</p>
