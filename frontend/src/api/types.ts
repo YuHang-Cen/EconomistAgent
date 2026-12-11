@@ -113,6 +113,7 @@ export interface AnswerVM {
   directApiArticle: {
     status: "generated" | "fallback" | "unknown";
     errorCode: string | null;
+    modelName: string | null;
     title: string;
     markdown: string;
   } | null;

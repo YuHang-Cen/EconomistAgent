@@ -10,7 +10,7 @@ FRONTEND = Path(__file__).resolve().parents[1]
 SOURCE = FRONTEND.parent / "backend" / "demo_storage"
 DESTINATION = FRONTEND / ".demo-public" / "demo"
 AUTHOR_NAMES = ("J. M. Keynes", "F. A. Hayek", "M. Friedman")
-DEFAULT_ANSWER_ID = "fa354f22-fdc1-4180-b68a-7d21cd1f16ee"
+DEFAULT_ANSWER_ID = "a6c4beb3-daeb-4d2f-889f-5f713da84f2c"
 SKILL_FILES = {
     "main_skill_json": "main_skill.json",
     "sub_skill_json": "sub_skill.json",

@@ -8,7 +8,7 @@ Economist Agent turns an economist's books and papers into a reusable **methodol
 
 [![Economist Agent welcome screen with the Start Exploration button](docs/images/static-demo.png)](https://yuhang-cen.github.io/EconomistAgent/)
 
-*Click the screenshot to open the demo, then choose **Start Exploration** to see Keynes's saved analysis and its source skills.*
+*Click the screenshot to open the demo, then choose **Start Exploration** to read Keynes's analysis of China's AI investment boom and employment weakness.*
 
 ## What you can do
 
@@ -95,7 +95,7 @@ In the paper, we test how well Keynes's framework transfers to a modern scenario
 
 Using a frozen snapshot of Keynes's *The General Theory of Employment, Interest, and Money* (**19 main skills** and **57 sub-skills** built over four runs), we compare Economist Agent against asking the same model (`deepseek-v4-flash`) directly with only the question and Keynes's name.
 
-In the live demo or the bundled local app, open **Analysis → J. M. Keynes** and select the question starting with **Following China’s large-scale adoption of generative AI**. This saved answer comes from a separate run using the demo's four-chapter snapshot (Chapters 4, 7, 15, and 19).
+In the live demo, choose **Start Exploration** to open *The AI Boom and the General Slump: An Effective-Demand Reading*. In the bundled local app, find it under **Analysis → J. M. Keynes** by selecting the question starting with **Following China’s large-scale adoption of generative AI**. This saved answer comes from a separate run using the demo's four-chapter snapshot (Chapters 4, 7, 15, and 19).
 
 ### Selected Keynesian skills
 

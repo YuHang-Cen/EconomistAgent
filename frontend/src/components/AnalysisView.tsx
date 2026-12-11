@@ -275,6 +275,12 @@ export default function AnalysisView({
                 ) : (
                   <p className="font-body text-base text-secondary leading-relaxed mb-10">
                     以下内容展示同一问题下，直接单次调用模型生成的文章结果。
+                    {selectedAnswer.directApiArticle.modelName && (
+                      <span className="mt-2 block">
+                        {selectedAnswer.modelName && `技能回答由 ${selectedAnswer.modelName} 生成。`}
+                        {`纯 API 对照由 ${selectedAnswer.directApiArticle.modelName} 生成。`}
+                      </span>
+                    )}
                   </p>
                 )}
 

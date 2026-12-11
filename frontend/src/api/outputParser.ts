@@ -34,6 +34,7 @@ function parseOptionalArticle(value: unknown): AnswerVM["directApiArticle"] {
   return {
     status,
     errorCode: asString(value.errorCode ?? value.error_code),
+    modelName: asString(value.modelName ?? value.model_name),
     title: asString(value.title) || "",
     markdown,
   };

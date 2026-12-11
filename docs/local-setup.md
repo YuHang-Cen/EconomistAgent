@@ -12,7 +12,7 @@ npm --prefix frontend run build:demo
 npm --prefix frontend run preview:demo
 ```
 
-Open [http://localhost:4173/EconomistAgent/](http://localhost:4173/EconomistAgent/). The preview starts on Keynes's saved AI employment analysis. The desktop workbench also displays the bundled works and results for Hayek and Friedman. The preview uses only the generated files in `frontend/dist-demo/`.
+Open [http://localhost:4173/EconomistAgent/](http://localhost:4173/EconomistAgent/) and click **Start Exploration** to read *The AI Boom and the General Slump: An Effective-Demand Reading*. The Analysis sidebar gives you access to the other saved answers by Keynes, Hayek, and Friedman. The preview uses only the generated files in `frontend/dist-demo/`.
 
 For GitHub Pages, select **GitHub Actions** as the publishing source in **Settings → Pages**, then run **Deploy static demo**. Verify the welcome screen and **Start Exploration** before linking the README preview to the published URL.
 
