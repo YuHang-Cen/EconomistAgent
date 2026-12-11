@@ -1,4 +1,13 @@
 import { apiRequest, getApiBaseUrl } from "./client";
+import { READ_ONLY_DEMO } from "../config/ui";
+import {
+  readDemoAuthors,
+  readDemoChapters,
+  readDemoDocuments,
+  readDemoJobs,
+  readDemoOutputs,
+  readDemoSegments,
+} from "../demo/data";
 import type {
   AuthorVM,
   ChapterVM,
@@ -11,6 +20,7 @@ import type {
 } from "./types";
 
 export function listAuthors(): Promise<AuthorVM[]> {
+  if (READ_ONLY_DEMO) return readDemoAuthors();
   return apiRequest<AuthorVM[]>("/authors");
 }
 
@@ -55,6 +65,7 @@ export function deleteAuthor(authorId: string): Promise<{ deleted: true }> {
 }
 
 export function listDocuments(authorId: string): Promise<DocumentVM[]> {
+  if (READ_ONLY_DEMO) return readDemoDocuments(authorId);
   return apiRequest<DocumentVM[]>(`/authors/${authorId}/documents`);
 }
 
@@ -122,6 +133,7 @@ export function deleteDocument(
 }
 
 export function listChapters(authorId: string, documentId: string): Promise<ChapterVM[]> {
+  if (READ_ONLY_DEMO) return readDemoChapters(authorId, documentId);
   return apiRequest<ChapterVM[]>(`/authors/${authorId}/documents/${documentId}/chapters`);
 }
 
@@ -130,6 +142,7 @@ export function listSegments(
   documentId: string,
   chapterId: string
 ): Promise<SegmentVM[]> {
+  if (READ_ONLY_DEMO) return readDemoSegments(authorId, documentId, chapterId);
   return apiRequest<SegmentVM[]>(
     `/authors/${authorId}/documents/${documentId}/chapters/${chapterId}/segments`
   );
@@ -210,6 +223,7 @@ export function listAuthorJobs(input: {
   limit?: number;
   cursor?: string;
 }): Promise<JobListVM> {
+  if (READ_ONLY_DEMO) return readDemoJobs(input);
   const params = new URLSearchParams();
   if (input.jobType) params.set("jobType", input.jobType);
   if (input.status) params.set("status", input.status);
@@ -234,15 +248,23 @@ export function cancelJob(jobId: string): Promise<JobVM> {
 }
 
 export function listOutputs(jobId: string): Promise<OutputTypeVM[]> {
+  if (READ_ONLY_DEMO) return readDemoOutputs(jobId).then((outputs) => Object.keys(outputs).map((type) => ({ type })));
   return apiRequest<OutputTypeVM[]>(`/jobs/${jobId}/outputs`);
 }
 
 export function getOutput(jobId: string, outputType: string): Promise<OutputContentVM> {
+  if (READ_ONLY_DEMO) {
+    return readDemoOutputs(jobId).then((outputs) => {
+      if (!Object.hasOwn(outputs, outputType)) throw new Error(`Demo output is missing: ${outputType}.`);
+      return { type: outputType, content: outputs[outputType] };
+    });
+  }
   return apiRequest<OutputContentVM>(`/jobs/${jobId}/outputs/${outputType}`);
 }
 
 export function resolvePublicAssetUrl(url: string | null | undefined): string | null {
   if (!url) return null;
+  if (READ_ONLY_DEMO) return url;
   if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:")) {
     return url;
   }

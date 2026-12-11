@@ -1,6 +1,7 @@
 import { CheckCircle2, ChevronDown, ChevronRight, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import type { AnswerVM, Author, Job } from "../types";
+import { READ_ONLY_DEMO } from "../config/ui";
 
 interface AnalysisViewProps {
   authors: Author[];
@@ -340,7 +341,9 @@ export default function AnalysisView({
             Synthesize an economic perspective through academic rigor.
           </h1>
           <p className="font-body text-lg text-secondary max-w-5xl leading-relaxed">
-            Trigger backend answer jobs and read answer_json outputs with selected skill traceability.
+            {READ_ONLY_DEMO
+              ? "Select a saved analysis in the sidebar to see the answer and the skills it used."
+              : "Trigger backend answer jobs and read answer_json outputs with selected skill traceability."}
           </p>
         </header>
 
@@ -376,6 +379,7 @@ export default function AnalysisView({
               <div className="bg-surface-container-lowest p-8 border-b-2 border-outline-variant/15 focus-within:border-primary transition-colors">
                 <textarea
                   value={query}
+                  disabled={READ_ONLY_DEMO}
                   onChange={(event) => onQueryChange(event.target.value)}
                   className="w-full bg-transparent border-none focus:ring-0 font-headline text-3xl leading-snug placeholder:text-outline-variant/40 resize-none outline-none"
                   placeholder="e.g., The implications of digital currency on central bank sovereignty..."
@@ -442,7 +446,7 @@ export default function AnalysisView({
               </div>
               <button
                 onClick={onGenerate}
-                disabled={!selectedAuthorId || !query.trim() || creating}
+                disabled={READ_ONLY_DEMO || !selectedAuthorId || !query.trim() || creating}
                 className="flex items-center justify-center gap-4 bg-primary text-on-primary px-10 py-5 rounded-sm hover:bg-primary-dim transition-all shadow-xl shadow-primary/10 group disabled:opacity-60"
               >
                 <span className="font-label text-sm font-bold uppercase tracking-widest">

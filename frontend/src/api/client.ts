@@ -1,4 +1,5 @@
 import type { ApiEnvelope } from "./types";
+import { READ_ONLY_DEMO } from "../config/ui";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() ||
   "/api";
@@ -73,6 +74,9 @@ async function fetchWithRetry(url: string, init?: RequestInit): Promise<Response
 }
 
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  if (READ_ONLY_DEMO) {
+    throw new ApiClientError({ code: "UNAVAILABLE", message: "This demo is read-only.", status: 0 });
+  }
   const requestInit: RequestInit = {
     ...init,
     headers: buildHeaders(init?.headers, init?.body),

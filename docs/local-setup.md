@@ -2,6 +2,20 @@
 
 For an overview of the framework and a walkthrough of the bundled demo, start with the [README quick start](../README.md#quick-start). This guide covers platform prerequisites, local development startup, model configuration, and troubleshooting.
 
+## Preview the read-only static demo
+
+From the repository root, build and serve the static files with Python 3.11 and Node.js 22 available.
+
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run build:demo
+npm --prefix frontend run preview:demo
+```
+
+Open [http://localhost:4173/EconomistAgent/](http://localhost:4173/EconomistAgent/). The preview starts on Keynes's saved AI employment analysis. The desktop workbench also displays the bundled works and results for Hayek and Friedman. The preview uses only the generated files in `frontend/dist-demo/`.
+
+For GitHub Pages, select **GitHub Actions** as the publishing source in **Settings → Pages**, then run **Deploy static demo**. Verify the published demo before pointing the README Analysis preview at its URL.
+
 ## Prerequisites
 
 - Python 3.11 (which `uv` can install automatically)

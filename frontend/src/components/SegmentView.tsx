@@ -1,6 +1,7 @@
 import { ChevronRight, Redo2, RefreshCw, Trash2, Undo2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Segment } from "../types";
+import { READ_ONLY_DEMO } from "../config/ui";
 
 interface SegmentViewProps {
   selectedAuthorName: string;
@@ -50,7 +51,7 @@ export default function SegmentView({
           <div className="flex bg-surface-container-low rounded-sm p-1">
             <button
               onClick={onUndo}
-              disabled={historyIndex === 0}
+              disabled={READ_ONLY_DEMO || historyIndex === 0}
               className="p-2 hover:bg-surface-container-high transition-colors rounded-sm disabled:opacity-30 disabled:cursor-not-allowed"
               title="Undo"
             >
@@ -58,7 +59,7 @@ export default function SegmentView({
             </button>
             <button
               onClick={onRedo}
-              disabled={historyIndex >= historyLength - 1}
+              disabled={READ_ONLY_DEMO || historyIndex >= historyLength - 1}
               className="p-2 hover:bg-surface-container-high transition-colors rounded-sm disabled:opacity-30 disabled:cursor-not-allowed"
               title="Redo"
             >
@@ -114,6 +115,7 @@ export default function SegmentView({
                   </p>
                   <div className="mt-6 pt-4 border-t border-outline-variant/10 flex justify-end items-center">
                     <button
+                      disabled={READ_ONLY_DEMO}
                       onClick={() => onDeleteSegment(segment.segmentId)}
                       className="opacity-0 group-hover:opacity-100 transition-opacity text-error/70 hover:text-error p-2 rounded-sm"
                       title="Delete Segment"

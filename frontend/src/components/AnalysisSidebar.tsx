@@ -2,6 +2,7 @@ import { ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, Plus, Trash2,
 import { motion } from "motion/react";
 import { useState } from "react";
 import type { Author, Job } from "../types";
+import { READ_ONLY_DEMO } from "../config/ui";
 
 interface AnalysisSidebarProps {
   authors: Author[];
@@ -31,7 +32,9 @@ export default function AnalysisSidebar({
   onNewAnalysis,
 }: AnalysisSidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [expandedAuthors, setExpandedAuthors] = useState<Set<string>>(new Set());
+  const [expandedAuthors, setExpandedAuthors] = useState(
+    () => new Set(READ_ONLY_DEMO && selectedAuthorId ? [selectedAuthorId] : []),
+  );
   // 新增：用于追踪当前哪条记录正处于“确认删除”状态
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
 
@@ -67,6 +70,7 @@ export default function AnalysisSidebar({
       <div className="flex-1 flex flex-col overflow-y-auto custom-scrollbar">
         <div className={`p-6 ${isCollapsed ? "pt-16 px-2" : ""}`}>
           <button
+            disabled={READ_ONLY_DEMO}
             onClick={onNewAnalysis}
             className={`w-full flex items-center justify-center gap-3 transition-colors py-4 px-6 rounded-sm border border-outline-variant/20 shadow-sm ${
               selectedJobId === null ? "bg-primary text-on-primary" : "bg-surface-container-highest hover:bg-surface-dim text-on-surface"
@@ -174,7 +178,7 @@ export default function AnalysisSidebar({
                               ) : (
                                 <button
                                   onClick={() => setConfirmingDeleteId(item.jobId)}
-                                  disabled={deleting}
+                                  disabled={READ_ONLY_DEMO || deleting}
                                   className={`p-1 rounded-sm transition-all flex-shrink-0 ${
                                     selectedJobId === item.jobId
                                       ? "text-primary hover:text-red-500 hover:bg-red-50"

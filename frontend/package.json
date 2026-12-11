@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
+    "build:demo": "python3 scripts/export-demo-data.py && vite build --mode demo",
+    "preview:demo": "vite preview --mode demo",
     "serve": "node scripts/serve-static.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist",

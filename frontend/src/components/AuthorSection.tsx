@@ -4,6 +4,7 @@ import { ChangeEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { resolvePublicAssetUrl } from "../api";
 import type { Author, Document } from "../types";
 import ConfirmDialog from "./ConfirmDialog";
+import { READ_ONLY_DEMO } from "../config/ui";
 
 interface AuthorSectionProps {
   author: Author;
@@ -128,7 +129,7 @@ export default function AuthorSection({
             onChange={handleFileChange}
             accept="image/*"
             className="hidden"
-            disabled={avatarUploading}
+            disabled={READ_ONLY_DEMO || avatarUploading}
           />
 
           <motion.button
@@ -136,7 +137,7 @@ export default function AuthorSection({
             whileHover={avatarUploading ? {} : { scale: 1.1 }}
             whileTap={avatarUploading ? {} : { scale: 0.95 }}
             onClick={handleAvatarClick}
-            disabled={avatarUploading}
+            disabled={READ_ONLY_DEMO || avatarUploading}
             className="cursor-pointer relative group/avatar rounded-full disabled:cursor-not-allowed"
             title={avatarUploading ? "Uploading avatar..." : "Upload avatar"}
           >
@@ -183,7 +184,7 @@ export default function AuthorSection({
             ) : (
               <button
                 type="button"
-                disabled={renameSaving}
+                disabled={READ_ONLY_DEMO || renameSaving}
                 onClick={() => setIsEditingName(true)}
                 className="font-headline text-3xl font-medium tracking-tight hover:text-primary transition-colors disabled:opacity-70 disabled:cursor-not-allowed text-left"
                 title="Click to rename author"
@@ -201,6 +202,7 @@ export default function AuthorSection({
         </div>
 
         <button
+          disabled={READ_ONLY_DEMO}
           onClick={() => setConfirmAuthorDelete(true)}
           className="text-error/40 hover:text-error transition-colors p-2 rounded-sm hover:bg-error/5"
           title="Delete Author"
@@ -245,6 +247,7 @@ export default function AuthorSection({
                       <button
                         className="text-primary hover:underline underline-offset-4 inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                         disabled={
+                          READ_ONLY_DEMO ||
                           reloadingDocumentId === document.documentId ||
                           deletingDocumentId === document.documentId
                         }
@@ -259,7 +262,7 @@ export default function AuthorSection({
                       </button>
                       <button
                         type="button"
-                        disabled={deletingDocumentId === document.documentId}
+                        disabled={READ_ONLY_DEMO || deletingDocumentId === document.documentId}
                         onClick={() => setConfirmDocumentDeleteId(document.documentId)}
                         className="text-error/60 hover:text-error transition-colors inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                         title="Delete Document"

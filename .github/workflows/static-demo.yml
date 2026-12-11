@@ -1,0 +1,55 @@
+name: Deploy static demo
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/static-demo.yml
+      - frontend/**
+      - backend/demo_storage/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:methodology
+      - run: npm run build:demo
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist-demo
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify published entry and demo data
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-all-errors "${PAGE_URL%/}/" --output /dev/null
+          curl --fail --silent --show-error --retry 3 --retry-all-errors "${PAGE_URL%/}/demo/index.json" --output /dev/null

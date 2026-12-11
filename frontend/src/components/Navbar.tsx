@@ -1,5 +1,5 @@
 import { Search, UserCircle } from 'lucide-react';
-import { UI_ANALYSIS_ONLY } from '../config/ui';
+import { READ_ONLY_DEMO, UI_ANALYSIS_ONLY } from '../config/ui';
 
 interface NavbarProps {
   activeTab: 'archive' | 'analysis' | 'methodology' | 'answer' | 'landing';
@@ -49,7 +49,8 @@ export default function Navbar({ activeTab, onTabChange }: NavbarProps) {
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-6">
+        <div className={READ_ONLY_DEMO ? "flex items-center gap-2 md:gap-6" : "flex items-center gap-6"}>
+          {READ_ONLY_DEMO && <span className="font-label text-xs text-secondary">Read-only demo</span>}
           {showSearch && (
             <div className="relative group">
               <input

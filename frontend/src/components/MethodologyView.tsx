@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import React from "react";
 import type { ResolvedMethodologySection } from "../methodologySource";
+import { READ_ONLY_DEMO } from "../config/ui";
 
 interface SkillOutputs {
   mainSkillJson: Record<string, unknown> | null;
@@ -225,7 +226,7 @@ export default function MethodologyView({
 
       <section className="flex items-center gap-3 mb-12">
         <button
-          disabled={!selectedAuthor || generating}
+          disabled={READ_ONLY_DEMO || !selectedAuthor || generating}
           onClick={onGenerate}
           className="bg-primary text-on-primary px-8 py-3 rounded-sm font-label text-xs tracking-widest uppercase hover:bg-primary-dim transition-all shadow-lg shadow-primary/20 disabled:opacity-60"
         >
@@ -322,7 +323,7 @@ export default function MethodologyView({
                           if (deleting) return;
                           await onDeleteMainSkill(sectionId);
                         }}
-                        disabled={deleting}
+                        disabled={READ_ONLY_DEMO || deleting}
                         className={`p-2 rounded-sm transition-all flex-shrink-0 ${
                           isActive
                             ? "text-outline-variant hover:text-red-500 hover:bg-red-50"
@@ -535,7 +536,7 @@ export default function MethodologyView({
                         Api Base: {llmMetadata.apiBase || "Unknown"}
                       </span>
                     </div>
-                    <button className="flex items-center gap-2 text-primary font-label text-[10px] uppercase tracking-widest font-bold hover:underline group">
+                    <button disabled={READ_ONLY_DEMO} className="flex items-center gap-2 text-primary font-label text-[10px] uppercase tracking-widest font-bold hover:underline group">
                       <Download className="w-4 h-4 transition-transform group-hover:translate-y-0.5" /> Export Data
                     </button>
                   </div>

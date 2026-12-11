@@ -37,7 +37,8 @@ import Navbar from "./components/Navbar";
 import SegmentSidebar from "./components/SegmentSidebar";
 import SegmentView from "./components/SegmentView";
 import Sidebar from "./components/Sidebar";
-import { UI_ANALYSIS_ONLY } from "./config/ui";
+import { READ_ONLY_DEMO, UI_ANALYSIS_ONLY } from "./config/ui";
+import { readDemoManifest } from "./demo/data";
 import {
   buildResolvedMethodologySections,
   type ResolvedMethodologySection,
@@ -76,7 +77,8 @@ function filterReadableAnswerJobs(jobs: Job[]): Job[] {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<Tab>(UI_ANALYSIS_ONLY ? "answer" : "landing");
+  const [activeTab, setActiveTab] = useState<Tab>(READ_ONLY_DEMO || UI_ANALYSIS_ONLY ? "answer" : "landing");
+  const segmentTabActive = !READ_ONLY_DEMO || activeTab === "analysis";
   const [isCreateAuthorOpen, setCreateAuthorOpen] = useState(false);
 
   const [authors, setAuthors] = useState<Author[]>([]);
@@ -91,6 +93,9 @@ export default function App() {
   const [reloadingDocumentId, setReloadingDocumentId] = useState<string | null>(null);
   const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const [demoReady, setDemoReady] = useState(false);
+  const segmentRequest = useRef(0);
+  const methodologyRequest = useRef(0);
 
   const [selectedArchiveAuthorId, setSelectedArchiveAuthorId] = useState<string | null>(null);
 
@@ -164,6 +169,11 @@ export default function App() {
   const selectedAnswerJob = getJobById(analysisHistoryByAuthor, selectedAnalysisAuthorId, selectedAnswerJobId);
 
   const handleError = useCallback((error: unknown) => {
+    if (READ_ONLY_DEMO) {
+      setGlobalError("Could not load the demo content.");
+      console.error("Static demo content request failed", error);
+      return;
+    }
     const ui = mapApiErrorToUi(error);
     setGlobalError(`${ui.title}: ${ui.message}`);
   }, []);
@@ -236,7 +246,9 @@ export default function App() {
       preferredChapterId?: string | null,
       shouldResetHistory = true // 1. 增加此控制参数，默认为开启重置
     ) => {
+      const request = ++segmentRequest.current;
       const chapters = await listChapters(authorId, documentId);
+      if (READ_ONLY_DEMO && request !== segmentRequest.current) return;
       setChaptersByDocument((prev) => ({ ...prev, [documentId]: chapters }));
       const chapterId =
         preferredChapterId && chapters.some((item) => item.chapterId === preferredChapterId)
@@ -249,6 +261,7 @@ export default function App() {
         return;
       }
       const nextSegments = await listSegments(authorId, documentId, chapterId);
+      if (READ_ONLY_DEMO && request !== segmentRequest.current) return;
       setSegments(nextSegments);
       // 3. 核心修改：如果是由于删除操作触发的同步，我们不希望历史记录被抹除
       if (shouldResetHistory) {
@@ -268,6 +281,7 @@ export default function App() {
         const output = await getOutput(jobId, type);
         return output.content;
       } catch {
+        if (READ_ONLY_DEMO) throw new Error(`Failed to load demo skill output ${type} for ${jobId}.`);
         return null;
       }
     }
@@ -287,6 +301,7 @@ export default function App() {
 
   const loadLatestSkills = useCallback(
     async (authorId: string) => {
+      const request = ++methodologyRequest.current;
       const result = await listAuthorJobs({
         authorId,
         jobType: "author_skills",
@@ -294,12 +309,14 @@ export default function App() {
         limit: 1,
       });
       const latest = result.items[0] || null;
+      if (READ_ONLY_DEMO && request !== methodologyRequest.current) return;
       setMethodologyRunningJob(latest);
       if (!latest || !latest.outputsReady) {
         setMethodologyOutputs(null);
         return;
       }
       const outputs = await fetchSkillsOutputs(latest.jobId);
+      if (READ_ONLY_DEMO && request !== methodologyRequest.current) return;
       setMethodologyOutputs(outputs);
     },
     [fetchSkillsOutputs]
@@ -345,8 +362,36 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    refreshAuthors().catch(handleError);
+    if (!READ_ONLY_DEMO) refreshAuthors().catch(handleError);
   }, [refreshAuthors, handleError]);
+
+  useEffect(() => {
+    if (!READ_ONLY_DEMO) return;
+    let current = true;
+    async function openDefaultAnswer() {
+      const manifest = await readDemoManifest();
+      const authorId = manifest.jobOwners[manifest.defaultAnswerId];
+      const [items, history, output] = await Promise.all([
+        listAuthors(),
+        listAuthorJobs({ authorId, jobType: "author_answer" }),
+        getOutput(manifest.defaultAnswerId, "answer_json"),
+      ]);
+      if (!current) return;
+      setAuthors(items);
+      setSelectedArchiveAuthorId(authorId);
+      setSelectedSegmentAuthorId(authorId);
+      setSelectedMethodologyAuthorId(authorId);
+      setSelectedAnalysisAuthorId(authorId);
+      setAnalysisHistoryByAuthor({ [authorId]: history.items });
+      setAnswersByJob({ [manifest.defaultAnswerId]: parseAnswerJson(output.content) });
+      setSelectedAnswerJobId(manifest.defaultAnswerId);
+      setDemoReady(true);
+    }
+    openDefaultAnswer().catch((error) => {
+      if (current) handleError(error);
+    });
+    return () => { current = false; };
+  }, [handleError]);
 
   useEffect(() => {
     if (activeTab !== "archive") return;
@@ -356,6 +401,7 @@ export default function App() {
   }, [activeTab, authors, ensureDocumentsLoaded, handleError]);
 
   useEffect(() => {
+    if (!segmentTabActive) return;
     if (!selectedSegmentAuthorId) return;
     ensureDocumentsLoaded(selectedSegmentAuthorId)
       .then(() => {
@@ -377,6 +423,7 @@ export default function App() {
       })
       .catch(handleError);
   }, [
+    segmentTabActive,
     selectedSegmentAuthorId,
     selectedSegmentDocumentId,
     ensureDocumentsLoaded,
@@ -386,9 +433,10 @@ export default function App() {
   ]);
 
   useEffect(() => {
+    if (!segmentTabActive) return;
     if (!selectedSegmentAuthorId || !selectedSegmentDocumentId) return;
     syncSegmentView(selectedSegmentAuthorId, selectedSegmentDocumentId, selectedSegmentChapterId).catch(handleError);
-  }, [selectedSegmentAuthorId, selectedSegmentDocumentId]); // intentionally exclude chapter to avoid loop
+  }, [segmentTabActive, selectedSegmentAuthorId, selectedSegmentDocumentId]); // intentionally exclude chapter to avoid loop
 
   useEffect(() => {
     if (activeTab !== "methodology" || !selectedMethodologyAuthorId) return;
@@ -403,7 +451,7 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    if (activeTab !== "answer" || authors.length === 0) return;
+    if (READ_ONLY_DEMO || activeTab !== "answer" || authors.length === 0) return;
     authors.forEach((author) => {
       ensureAnalysisHistory(author.authorId).catch(handleError);
     });
@@ -688,17 +736,19 @@ export default function App() {
   };
 
   const handleSelectAnswerJob = async (jobId: string) => {
-    setSelectedAnswerJobId(jobId);
     const job = findJobAcrossAuthors(analysisHistoryByAuthor, jobId);
     if (!job || job.status !== "success" || !job.outputsReady) {
       setSelectedAnswerJobId(null);
       setGlobalError("This analysis result is no longer available. The history list will refresh.");
       return;
     }
+    setSelectedAnswerJobId(jobId);
+    if (READ_ONLY_DEMO) setSelectedAnalysisAuthorId(job.authorId);
     if (answersByJob[jobId]) return;
     try {
       await loadAnswerByJobId(jobId);
     } catch (error) {
+      if (READ_ONLY_DEMO) throw error;
       setSelectedAnswerJobId(null);
       await ensureAnalysisHistory(job.authorId, true).catch(() => undefined);
       setGlobalError("This analysis result is missing on disk and has been removed from the active history.");
@@ -789,8 +839,13 @@ export default function App() {
 
       <main className="pt-20 flex-grow flex flex-col">
         {globalError && (
-          <div className="mx-8 mt-4 mb-2 px-4 py-3 bg-error/10 border border-error/30 rounded-sm text-sm text-error">
+          <div role="alert" className="mx-8 mt-4 mb-2 px-4 py-3 bg-error/10 border border-error/30 rounded-sm text-sm text-error">
             {globalError}
+            {READ_ONLY_DEMO && (
+              <button type="button" className="ml-3 underline" onClick={() => window.location.reload()}>
+                Retry
+              </button>
+            )}
           </div>
         )}
 
@@ -802,7 +857,7 @@ export default function App() {
                   Textual Archive
                 </h1>
                 <p className="font-body text-secondary text-lg max-w-xl leading-relaxed">
-                  Manage authors and documents from backend data.
+                  {READ_ONLY_DEMO ? "Browse the authors and documents included in the demo." : "Manage authors and documents from backend data."}
                 </p>
               </motion.div>
               <motion.button
@@ -811,7 +866,8 @@ export default function App() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setCreateAuthorOpen(true)}
-                className="bg-primary text-on-primary px-8 py-3 rounded-sm font-label text-sm font-semibold tracking-wide hover:bg-primary-dim transition-all shadow-md active:translate-y-px"
+                disabled={READ_ONLY_DEMO}
+                className="bg-primary text-on-primary px-8 py-3 rounded-sm font-label text-sm font-semibold tracking-wide hover:bg-primary-dim transition-all shadow-md active:translate-y-px disabled:cursor-not-allowed"
               >
                 Create New Author
               </motion.button>
@@ -861,6 +917,7 @@ export default function App() {
               selectedChapterId={selectedSegmentChapterId}
               onExpandAuthor={(authorId) => ensureDocumentsLoaded(authorId).catch(handleError)}
               onSelectAuthor={(authorId) => {
+                ++segmentRequest.current;
                 setSelectedSegmentAuthorId(authorId);
                 setSelectedSegmentDocumentId(null);
                 setSelectedSegmentChapterId(null);
@@ -873,11 +930,14 @@ export default function App() {
                 await syncSegmentView(authorId, documentId, null).catch(handleError);
               }}
               onSelectChapter={async (authorId, documentId, chapterId) => {
+                const request = ++segmentRequest.current;
                 setSelectedSegmentAuthorId(authorId);
                 setSelectedSegmentDocumentId(documentId);
                 setSelectedSegmentChapterId(chapterId);
+                if (READ_ONLY_DEMO) setSegments([]);
                 try {
                   const chapterSegments = await listSegments(authorId, documentId, chapterId);
+                  if (READ_ONLY_DEMO && request !== segmentRequest.current) return;
                   setSegments(chapterSegments);
                   resetSegmentHistory(chaptersByDocument[documentId] || [], chapterSegments);
                 } catch (error) {
@@ -909,6 +969,7 @@ export default function App() {
               selectedSectionId={selectedMethodologySectionId}
               onExpandAuthor={(authorId) => ensureMethodologyLibraryLoaded(authorId).catch(handleError)}
               onSelectAuthor={(authorId) => {
+                ++methodologyRequest.current;
                 setSelectedMethodologyAuthorId(authorId);
                 setSelectedMethodologySectionId(null);
                 setMethodologyOutputs(null);
@@ -934,6 +995,8 @@ export default function App() {
               onDeleteMainSkill={handleDeleteMethodologySection}
             />
           </div>
+        ) : activeTab === "answer" && READ_ONLY_DEMO && !demoReady ? (
+          globalError ? null : <p role="status" className="p-12 text-secondary">Loading demo…</p>
         ) : activeTab === "answer" ? (
           <div className="flex flex-1 overflow-hidden">
             <AnalysisSidebar
@@ -944,12 +1007,17 @@ export default function App() {
               historyByAuthor={analysisHistoryByAuthor}
               loadingByAuthor={analysisLoadingByAuthor}
               onExpandAuthor={(authorId) => ensureAnalysisHistory(authorId).catch(handleError)}
-              onSelectAuthor={(authorId) => setSelectedAnalysisAuthorId(authorId)}
+              onSelectAuthor={(authorId) => {
+                setSelectedAnalysisAuthorId(authorId);
+                if (READ_ONLY_DEMO && authorId !== selectedAnalysisAuthorId) setSelectedAnswerJobId(null);
+              }}
               onSelectJob={(jobId) => handleSelectAnswerJob(jobId).catch(handleError)}
               onDeleteJob={handleDeleteAnswerHistory}
               onNewAnalysis={() => setSelectedAnswerJobId(null)}
             />
-            <AnalysisView
+            {READ_ONLY_DEMO && selectedAnswerJobId && !selectedAnswer ? (
+              globalError ? null : <p role="status" className="p-12 text-secondary">Loading analysis…</p>
+            ) : <AnalysisView
               authors={authors}
               selectedAuthorId={selectedAnalysisAuthorId}
               query={answerQuery}
@@ -967,7 +1035,7 @@ export default function App() {
               }}
               onQueryChange={setAnswerQuery}
               onGenerate={handleGenerateAnswer}
-            />
+            />}
           </div>
         ) : (
           <div className="flex-1 flex items-center justify-center text-secondary italic">View coming soon...</div>

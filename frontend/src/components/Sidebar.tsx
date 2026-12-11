@@ -1,6 +1,7 @@
 import { FileUp, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Author } from "../types";
+import { READ_ONLY_DEMO } from "../config/ui";
 
 type DocumentKind = "book" | "paper";
 
@@ -49,7 +50,7 @@ export default function Sidebar({
           className="space-y-4"
           onSubmit={async (event) => {
             event.preventDefault();
-            if (!selectedAuthorId || !bookTitle.trim() || !file || uploading) return;
+if (READ_ONLY_DEMO || !selectedAuthorId || !bookTitle.trim() || !file || uploading) return;
             await onUpload({
               authorId: selectedAuthorId,
               bookTitle: bookTitle.trim(),
@@ -92,6 +93,7 @@ export default function Sidebar({
                   <button
                     key={kind}
                     type="button"
+                    disabled={READ_ONLY_DEMO}
                     onClick={() => setDocumentKind(kind)}
                     className={`rounded-sm border px-4 py-3 text-sm font-label uppercase tracking-wide transition-all ${
                       active
@@ -113,6 +115,7 @@ export default function Sidebar({
             <input
               type="text"
               value={bookTitle}
+              disabled={READ_ONLY_DEMO}
               onChange={(event) => setBookTitle(event.target.value)}
               placeholder="e.g. General Theory"
               className="w-full bg-white border-none font-body text-sm py-3 px-4 outline-none focus:ring-1 focus:ring-primary rounded-sm transition-all"
@@ -129,6 +132,7 @@ export default function Sidebar({
                 <span>{file ? file.name : "Choose a PDF/EPUB/Markdown file"}</span>
                 <input
                   type="file"
+                  disabled={READ_ONLY_DEMO}
                   accept=".pdf,application/pdf,.epub,application/epub+zip,.md,text/markdown,text/plain"
                   className="hidden"
                   onChange={(event) => {
@@ -145,7 +149,7 @@ export default function Sidebar({
 
           <button
             type="submit"
-            disabled={!selectedAuthorId || !bookTitle.trim() || !file || uploading}
+            disabled={READ_ONLY_DEMO || !selectedAuthorId || !bookTitle.trim() || !file || uploading}
             className="w-full bg-primary text-on-primary px-6 py-3 rounded-sm font-label text-sm font-semibold tracking-wide hover:bg-primary-dim transition-all shadow-md active:translate-y-px disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <span className="inline-flex items-center gap-2">

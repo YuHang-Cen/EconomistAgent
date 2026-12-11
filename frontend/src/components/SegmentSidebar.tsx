@@ -11,6 +11,7 @@ import {
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import type { Author, Chapter, Document } from "../types";
+import { READ_ONLY_DEMO } from "../config/ui";
 
 interface SegmentSidebarProps {
   authors: Author[];
@@ -172,6 +173,7 @@ export default function SegmentSidebar({
                                           await onDeleteChapter(authorId, document.documentId, chapter.chapterId);
                                         }}
                                         className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-outline-variant hover:text-error shrink-0"
+                                        disabled={READ_ONLY_DEMO}
                                         title="Delete Chapter"
                                       >
                                         <Trash2 className="w-3 h-3" />
