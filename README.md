@@ -2,7 +2,7 @@
 
 Economist Agent turns an economist's books and papers into a reusable **methodology snapshot**, then applies those methods to new questions—like asking how Keynes would analyze AI-driven job displacement. Instead of retrieving raw text snippets like standard RAG, it selects the relevant analytical skills and attaches a **Methodological Footprint** tracing every answer back to its source chapters.
 
-[Inside the workbench](#inside-the-workbench) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Case study](#case-study-ai-investment-and-employment) · [Local setup guide](docs/local-setup.md) · [Citation](#paper-and-citation)
+**[Open the static demo →](https://yuhang-cen.github.io/EconomistAgent/)** · [Inside the workbench](#inside-the-workbench) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Case study](#case-study-ai-investment-and-employment) · [Local setup guide](docs/local-setup.md) · [Citation](#paper-and-citation)
 
 ![End-to-end Economist Agent workflow from document parsing and dual-faceted methodology extraction to skill selection and controlled answering](docs/images/workflow.png)
 
@@ -17,7 +17,7 @@ Economist Agent turns an economist's books and papers into a reusable **methodol
 
 ## Inside the workbench
 
-Follow one workflow across four views—from uploading books to tracing the skills behind an answer (*click any image to zoom*):
+Follow one workflow across four views, from uploading books to tracing the skills behind an answer. Click the **Analysis** screenshot to open the static demo. Click any other screenshot to enlarge it.
 
 <table>
   <tr>
@@ -36,8 +36,8 @@ Follow one workflow across four views—from uploading books to tracing the skil
       <strong>3. Methodology</strong> — Browse main skills, linked sub-skills, usage guidance, and source chapters.
     </td>
     <td width="50%" valign="top">
-      <a href="docs/images/workbench-analysis.png"><img src="docs/images/workbench-analysis.png" alt="Analysis workspace displaying The Fallacy of Technological Unemployment as a Sectoral Problem with its Methodological Footprint" width="100%" /></a><br />
-      <strong>4. Analysis</strong> — Read generated answers alongside the <strong>Methodological Footprint</strong> behind them.
+      <a href="https://yuhang-cen.github.io/EconomistAgent/"><img src="docs/images/workbench-analysis.png" alt="Analysis workspace displaying The Fallacy of Technological Unemployment as a Sectoral Problem with its Methodological Footprint" width="100%" /></a><br />
+      <strong>4. Analysis</strong> — Read generated answers alongside the <strong>Methodological Footprint</strong> behind them. <a href="https://yuhang-cen.github.io/EconomistAgent/">Open the static demo</a>.
     </td>
   </tr>
 </table>
