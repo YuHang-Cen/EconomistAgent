@@ -77,7 +77,7 @@ function filterReadableAnswerJobs(jobs: Job[]): Job[] {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<Tab>(READ_ONLY_DEMO || UI_ANALYSIS_ONLY ? "answer" : "landing");
+  const [activeTab, setActiveTab] = useState<Tab>(UI_ANALYSIS_ONLY ? "answer" : "landing");
   const segmentTabActive = !READ_ONLY_DEMO || activeTab === "analysis";
   const [isCreateAuthorOpen, setCreateAuthorOpen] = useState(false);
 
@@ -829,13 +829,13 @@ export default function App() {
     }
   }, [activeTab]);
 
+  if (activeTab === "landing") {
+    return <LandingPage onStart={() => setActiveTab(READ_ONLY_DEMO ? "answer" : "archive")} />;
+  }
+
   return (
     <div className="min-h-screen bg-background text-on-background font-body flex flex-col">
       <Navbar activeTab={activeTab} onTabChange={setActiveTab} />
-
-      <AnimatePresence mode="wait">
-        {!UI_ANALYSIS_ONLY && activeTab === "landing" && <LandingPage onStart={() => setActiveTab("archive")} />}
-      </AnimatePresence>
 
       <main className="pt-20 flex-grow flex flex-col">
         {globalError && (

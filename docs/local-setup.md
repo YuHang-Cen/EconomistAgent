@@ -14,7 +14,7 @@ npm --prefix frontend run preview:demo
 
 Open [http://localhost:4173/EconomistAgent/](http://localhost:4173/EconomistAgent/). The preview starts on Keynes's saved AI employment analysis. The desktop workbench also displays the bundled works and results for Hayek and Friedman. The preview uses only the generated files in `frontend/dist-demo/`.
 
-For GitHub Pages, select **GitHub Actions** as the publishing source in **Settings → Pages**, then run **Deploy static demo**. Verify the published demo before pointing the README Analysis preview at its URL.
+For GitHub Pages, select **GitHub Actions** as the publishing source in **Settings → Pages**, then run **Deploy static demo**. Verify the welcome screen and **Start Exploration** before linking the README preview to the published URL.
 
 ## Prerequisites
 

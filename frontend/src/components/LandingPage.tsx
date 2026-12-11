@@ -29,16 +29,12 @@ export default function LandingPage({ onStart }: LandingPageProps) {
           <Sparkles className="w-8 h-8 text-primary" />
         </motion.div>
 
-        <h1 className="font-headline text-7xl md:text-8xl font-bold tracking-tighter text-on-background mb-6 leading-tight">
-          The Economist <span className="italic font-light">Agent</span>
+        <h1 className="font-headline text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tighter text-on-background mb-10 leading-tight">
+          The Economist Agent
         </h1>
-        
-        <p className="font-body text-xl md:text-2xl text-secondary max-w-2xl mb-12 leading-relaxed font-light">
-          An advanced digital archive and analytical engine for the classical economic lexicon. 
-          Synthesizing historical perspectives through modern computational rigor.
-        </p>
 
         <motion.button
+          type="button"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={onStart}
@@ -47,12 +43,6 @@ export default function LandingPage({ onStart }: LandingPageProps) {
           <span className="relative z-10">Start Exploration</span>
           <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
         </motion.button>
-
-        <div className="mt-24 flex items-center gap-8 opacity-30">
-          <div className="h-px w-12 bg-outline-variant" />
-          <span className="font-label text-[10px] uppercase tracking-[0.4em]">Est. 2024 • Academic Modern Collective</span>
-          <div className="h-px w-12 bg-outline-variant" />
-        </div>
       </motion.div>
 
       {/* Subtle Texture Overlay */}

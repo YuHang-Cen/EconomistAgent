@@ -6,9 +6,9 @@ Economist Agent turns an economist's books and papers into a reusable **methodol
 
 ## Live demo
 
-[![Economist Agent demo opening on Keynes's saved analysis](docs/images/static-demo.png)](https://yuhang-cen.github.io/EconomistAgent/)
+[![Economist Agent welcome screen with the Start Exploration button](docs/images/static-demo.png)](https://yuhang-cen.github.io/EconomistAgent/)
 
-*Click the screenshot to explore Keynes's saved analysis, source chapters, and skills in the read-only demo.*
+*Click the screenshot to open the demo, then choose **Start Exploration** to see Keynes's saved analysis and its source skills.*
 
 ## What you can do
 
