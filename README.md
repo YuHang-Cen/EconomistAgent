@@ -2,9 +2,13 @@
 
 Economist Agent turns an economist's books and papers into a reusable **methodology snapshot**, then applies those methods to new questions—like asking how Keynes would analyze AI-driven job displacement. Instead of retrieving raw text snippets like standard RAG, it selects the relevant analytical skills and attaches a **Methodological Footprint** tracing every answer back to its source chapters.
 
-**[Open the static demo →](https://yuhang-cen.github.io/EconomistAgent/)** · [Inside the workbench](#inside-the-workbench) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Case study](#case-study-ai-investment-and-employment) · [Local setup guide](docs/local-setup.md) · [Citation](#paper-and-citation)
+[Inside the workbench](#inside-the-workbench) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Case study](#case-study-ai-investment-and-employment) · [Local setup guide](docs/local-setup.md) · [Citation](#paper-and-citation)
 
-![End-to-end Economist Agent workflow from document parsing and dual-faceted methodology extraction to skill selection and controlled answering](docs/images/workflow.png)
+## Live demo
+
+[![Economist Agent demo opening on Keynes's saved analysis](docs/images/static-demo.png)](https://yuhang-cen.github.io/EconomistAgent/)
+
+*Click the screenshot to explore Keynes's saved analysis, source chapters, and skills in the read-only demo.*
 
 ## What you can do
 
@@ -17,7 +21,7 @@ Economist Agent turns an economist's books and papers into a reusable **methodol
 
 ## Inside the workbench
 
-Follow one workflow across four views, from uploading books to tracing the skills behind an answer. Click the **Analysis** screenshot to open the static demo. Click any other screenshot to enlarge it.
+Follow one workflow across four views, from uploading books to tracing the skills behind an answer. Click a screenshot to enlarge it.
 
 <table>
   <tr>
@@ -36,15 +40,17 @@ Follow one workflow across four views, from uploading books to tracing the skill
       <strong>3. Methodology</strong> — Browse main skills, linked sub-skills, usage guidance, and source chapters.
     </td>
     <td width="50%" valign="top">
-      <a href="https://yuhang-cen.github.io/EconomistAgent/"><img src="docs/images/workbench-analysis.png" alt="Analysis workspace displaying The Fallacy of Technological Unemployment as a Sectoral Problem with its Methodological Footprint" width="100%" /></a><br />
-      <strong>4. Analysis</strong> — Read generated answers alongside the <strong>Methodological Footprint</strong> behind them. <a href="https://yuhang-cen.github.io/EconomistAgent/">Open the static demo</a>.
+      <a href="docs/images/workbench-analysis.png"><img src="docs/images/workbench-analysis.png" alt="Analysis workspace displaying The Fallacy of Technological Unemployment as a Sectoral Problem with its Methodological Footprint" width="100%" /></a><br />
+      <strong>4. Analysis</strong> — Read generated answers alongside the <strong>Methodological Footprint</strong> behind them.
     </td>
   </tr>
 </table>
 
 ## How it works
 
-Economist Agent separates building an economist's methods from answering questions, following the three stages shown above:
+Economist Agent builds an economist's methods before applying them to new questions.
+
+![End-to-end Economist Agent workflow from document parsing and dual-faceted methodology extraction to skill selection and controlled answering](docs/images/workflow.png)
 
 1. **Parse the texts.** Books and papers (PDF, Markdown, or EPUB) are split into chapters and smaller chunks. Chapters keep full arguments intact, while chunks keep extraction manageable.
 2. **Extract methods and build a snapshot.** For each chunk, the system pulls out two kinds of information:
