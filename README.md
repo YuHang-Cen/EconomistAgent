@@ -95,7 +95,7 @@ In the paper, we test how well Keynes's framework transfers to a modern scenario
 
 Using a frozen snapshot of Keynes's *The General Theory of Employment, Interest, and Money* (**19 main skills** and **57 sub-skills** built over four runs), we compare Economist Agent against asking the same model (`deepseek-v4-flash`) directly with only the question and Keynes's name.
 
-> Note: The bundled demo ships a lighter 4-chapter Keynes snapshot (Chapters 4, 7, 15, and 19) and separate saved answers so you can explore locally without API calls.
+In the live demo or the bundled local app, open **Analysis → J. M. Keynes** and select the question starting with **Following China’s large-scale adoption of generative AI**. This saved answer comes from a separate run using the demo's four-chapter snapshot (Chapters 4, 7, 15, and 19).
 
 ### Selected Keynesian skills
 
