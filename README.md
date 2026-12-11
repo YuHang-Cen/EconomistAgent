@@ -136,14 +136,14 @@ See the [local setup guide](docs/local-setup.md) for platform prerequisites, `.e
 
 ## Paper and citation
 
-Yuhang Cen, Xiangheng Jin, Mengshi Chen, Yunjun Gao, Bolong Zheng, and Kai Wang. *Economist Agent: A Knowledge-Based Framework for Structuring Analytical Methods from Economists' Corpora*.
+Yuhang Cen, Xiangheng Jin, Mengshi Chen, Yunjun Gao, Bolong Zheng, and Kai Wang. *Economist Agent: A Skill-Based Framework for Methodological Transfer from Economists' Corpora*.
 
 ```bibtex
-@inproceedings{cen2026economist,
-  title     = {Economist Agent: A Knowledge-Based Framework for Structuring Analytical Methods from Economists' Corpora},
+@inproceedings{cen2027economist,
+  title     = {Economist Agent: A Skill-Based Framework for Methodological Transfer from Economists' Corpora},
   author    = {Cen, Yuhang and Jin, Xiangheng and Chen, Mengshi and Gao, Yunjun and Zheng, Bolong and Wang, Kai},
   booktitle = {Lecture Notes in Computer Science (LNCS), Demo Track (Preprint)},
-  year      = {2026},
+  year      = {2027},
   url       = {https://github.com/YuHang-Cen/EconomistAgent}
 }
 ```
