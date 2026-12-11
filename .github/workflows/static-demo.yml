@@ -42,11 +42,11 @@ jobs:
       - run: npm run test:methodology
       - run: npm run build:demo
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: frontend/dist-demo
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
       - name: Verify published entry and demo data
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
