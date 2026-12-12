@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import React from "react";
 import type { ResolvedMethodologySection } from "../methodologySource";
 import { READ_ONLY_DEMO } from "../config/ui";
+import { englishUiMessage } from "../api/errorMapper";
 
 interface SkillOutputs {
   mainSkillJson: Record<string, unknown> | null;
@@ -273,7 +274,7 @@ export default function MethodologyView({
 
       {showTerminalHint && runningJob && (
         <section className="mb-10 bg-surface-container-low border border-outline-variant/20 rounded-sm px-4 py-3 text-sm text-secondary">
-          {`Task ${runningJob.status}. ${runningJob.errorMessage || ""}`.trim()}
+          {`Task ${runningJob.status}. ${runningJob.errorMessage ? englishUiMessage(runningJob.errorMessage, "The task could not be completed.") : ""}`.trim()}
         </section>
       )}
 

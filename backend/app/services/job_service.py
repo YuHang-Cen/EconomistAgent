@@ -9,7 +9,6 @@ from typing import Any
 from zipfile import ZipFile
 
 from app.domain.enums import JobStatus, JobType, OutputType, Stage
-from app.domain.language import normalize_author_language
 from app.domain.models import Author, AuthorDocument, PipelineJob
 from app.infra import storage
 from app.infra.db import SessionLocal, session_scope
@@ -91,24 +90,17 @@ def _serialize_job(job: PipelineJob) -> dict[str, Any]:
     }
 
 
-def _require_model_api_key(
-    *,
-    language: Any = "english",
-) -> None:
+def _require_model_api_key() -> None:
     """Ensure model API key is available before enqueuing LLM-backed jobs."""
     effective = llm_utils.get_effective_model_config()
     if effective.get("api_key", "").strip():
         return
-    normalized_language = normalize_author_language(language)
-    if normalized_language == "chinese":
-        detail = "缺少模型 API Key；请让管理员在 backend/.env 配置 DEEPSEEK_API_KEY"
-    else:
-        detail = (
-            "missing model api key; ask the administrator to set DEEPSEEK_API_KEY in backend/.env"
-        )
     raise HTTPException(
         status_code=422,
-        detail=detail,
+        detail=(
+            "missing model api key. "
+            "Ask the administrator to set DEEPSEEK_API_KEY in backend/.env."
+        ),
     )
 
 
@@ -265,7 +257,7 @@ def create_author_skills_job(
         author = session.get(Author, author_id)
         if author is None:
             raise HTTPException(status_code=404, detail="author not found")
-        _require_model_api_key(language=getattr(author, "language", None))
+        _require_model_api_key()
         job = PipelineJob(
             job_id=str(uuid.uuid4()),
             author_id=author_id,
@@ -340,7 +332,7 @@ def create_author_answer_job(
         author = session.get(Author, author_id)
         if author is None:
             raise HTTPException(status_code=404, detail="author not found")
-        _require_model_api_key(language=getattr(author, "language", None))
+        _require_model_api_key()
         job = PipelineJob(
             job_id=str(uuid.uuid4()),
             author_id=author_id,

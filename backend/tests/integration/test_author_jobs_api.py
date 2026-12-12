@@ -162,24 +162,24 @@ def test_job_create_requires_api_key_when_missing(client: TestClient, monkeypatc
     get_settings.cache_clear()
 
 
-def test_job_create_requires_api_key_message_is_localized_for_chinese_author(
+def test_job_create_requires_api_key_in_english_for_chinese_author(
     client: TestClient, monkeypatch: Any
 ) -> None:
-    """Missing-key errors should be readable in Chinese when author language is chinese."""
+    """The UI language for a missing-key error is independent of the author's language."""
     monkeypatch.setenv("DEEPSEEK_API_KEY", "")
     get_settings.cache_clear()
     author_id = _create_author(client, "Chinese Author Missing Key", language="chinese")
 
     skills_response = client.post(f"/api/authors/{author_id}/jobs/skills")
     assert skills_response.status_code == 422
-    assert "缺少模型 API Key" in skills_response.json()["error"]["message"]
+    assert "missing model api key" in skills_response.json()["error"]["message"]
 
     answer_response = client.post(
         f"/api/authors/{author_id}/jobs/answer",
         json={"query": "测试缺少 key"},
     )
     assert answer_response.status_code == 422
-    assert "缺少模型 API Key" in answer_response.json()["error"]["message"]
+    assert "missing model api key" in answer_response.json()["error"]["message"]
 
     monkeypatch.setenv("DEEPSEEK_API_KEY", "test-model-api-key")
     get_settings.cache_clear()

@@ -6,11 +6,15 @@ export interface UiError {
   retryable: boolean;
 }
 
+export function englishUiMessage(message: string | null | undefined, fallback: string): string {
+  return message?.trim() && !/\p{Script=Han}/u.test(message) ? message : fallback;
+}
+
 export function mapApiErrorToUi(error: unknown): UiError {
   if (!(error instanceof ApiClientError)) {
     return {
       title: "Unknown Error",
-      message: error instanceof Error ? error.message : "Request failed. Please retry.",
+      message: englishUiMessage(error instanceof Error ? error.message : null, "Request failed. Please retry."),
       retryable: true,
     };
   }
@@ -31,17 +35,17 @@ export function mapApiErrorToUi(error: unknown): UiError {
     case "NOT_FOUND":
       return {
         title: "Not Found",
-        message: error.message || "The requested resource does not exist.",
+        message: englishUiMessage(error.message, "The requested resource does not exist."),
         retryable: false,
       };
     case "TASK_CONFLICT":
       return {
         title: "Task Conflict",
-        message: error.message || "Current task state does not allow this operation.",
+        message: englishUiMessage(error.message, "Current task state does not allow this operation."),
         retryable: true,
       };
     case "INVALID_ARGUMENT":
-      if ((error.message || "").includes("missing model api key")) {
+      if (/missing model api key|DEEPSEEK_API_KEY/i.test(error.message)) {
         return {
           title: "Model API Key Missing",
           message:
@@ -51,7 +55,7 @@ export function mapApiErrorToUi(error: unknown): UiError {
       }
       return {
         title: "Invalid Request",
-        message: error.message || "Check request parameters and retry.",
+        message: englishUiMessage(error.message, "Check request parameters and retry."),
         retryable: false,
       };
     default:
@@ -64,7 +68,7 @@ export function mapApiErrorToUi(error: unknown): UiError {
       }
       return {
         title: "Server Error",
-        message: error.message || "Backend internal error. Please retry later.",
+        message: englishUiMessage(error.message, "Backend internal error. Please retry later."),
         retryable: true,
       };
   }

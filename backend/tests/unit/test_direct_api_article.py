@@ -46,6 +46,8 @@ class _RateLimitError(RuntimeError):
 def _run(
     monkeypatch: pytest.MonkeyPatch,
     llm: _FakeLlm | _SequenceLlm | None,
+    *,
+    language: str = "english",
 ) -> dict[str, Any]:
     monkeypatch.setattr(direct_api_article, "build_optional_llm", lambda: llm)
     monkeypatch.setattr(
@@ -60,7 +62,7 @@ def _run(
     )
     return direct_api_article.run_direct_api_article(
         "private user question",
-        language="english",
+        language=language,
         author_name="Test Economist",
     )
 
@@ -152,16 +154,20 @@ def test_distinguishes_missing_markdown_from_invalid_json(
     assert "error_code=missing_markdown" in caplog.text
 
 
+@pytest.mark.parametrize("language", ["english", "chinese"])
 def test_marks_missing_llm_as_fallback(
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
+    language: str,
 ) -> None:
     caplog.set_level(logging.WARNING, logger=direct_api_article.__name__)
 
-    result = _run(monkeypatch, None)
+    result = _run(monkeypatch, None, language=language)
 
     assert result["status"] == "fallback"
     assert result["error_code"] == "llm_unavailable"
+    assert result["title"] == "Single-Call API Result Unavailable"
+    assert result["markdown"] == "The direct API call did not produce an answer."
     assert "error_code=llm_unavailable" in caplog.text
 
 

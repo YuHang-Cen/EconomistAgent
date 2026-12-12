@@ -46,39 +46,6 @@ def _validate_direct_api_article(value: Any) -> dict[str, str] | None:
     }
 
 
-def _fallback_direct_api_article(
-    query: str,
-    *,
-    language: str,
-    error_code: str,
-) -> dict[str, Any]:
-    normalized_language = normalize_author_language(language)
-    if normalized_language == "chinese":
-        return {
-            "status": "fallback",
-            "error_code": error_code,
-            "title": "单次 API 生成结果",
-            "markdown": (
-                f"{query} 这个问题如果只做一次直接生成，通常会先给出一个总体判断，"
-                "再补充几条支撑理由，"
-                "但论证更容易停留在常见叙述层面。它会强调市场、政策、预期或产业趋势之间的关系，"
-                "却未必能够稳定地区分短期波动和长期结构，也未必会把不同主体的激励约束展开到足够细。"
-                "结果往往可读，但深度和可追溯性会比较有限。"
-            ),
-        }
-    return {
-        "status": "fallback",
-        "error_code": error_code,
-        "title": "Single API Output",
-        "markdown": (
-            "A direct one-shot generation usually produces a readable judgment quickly, "
-            "but it often stays at the level of familiar narrative. It can mention policy, "
-            "market sentiment, and industrial trends, yet it is less reliable at separating "
-            "short-term movement from long-term structure or tracing the incentive logic in depth."
-        ),
-    }
-
-
 def _text_fingerprint(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()[:12]
 
@@ -141,11 +108,12 @@ def _fallback_with_log(
         response_text=response_text,
         exc=exc,
     )
-    return _fallback_direct_api_article(
-        query=query,
-        language=language,
-        error_code=error_code,
-    )
+    return {
+        "status": "fallback",
+        "error_code": error_code,
+        "title": "Single-Call API Result Unavailable",
+        "markdown": "The direct API call did not produce an answer.",
+    }
 
 
 def run_direct_api_article(

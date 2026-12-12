@@ -2,6 +2,7 @@ import { CheckCircle2, ChevronDown, ChevronRight, Sparkles } from "lucide-react"
 import { motion } from "motion/react";
 import type { AnswerVM, Author, Job } from "../types";
 import { READ_ONLY_DEMO } from "../config/ui";
+import { englishUiMessage } from "../api/errorMapper";
 
 interface AnalysisViewProps {
   authors: Author[];
@@ -20,7 +21,7 @@ function formatGenerateDate(value: string | null | undefined): string {
   if (!value) return "-";
   const parsed = Date.parse(value);
   if (Number.isNaN(parsed)) return value;
-  return new Date(parsed).toLocaleString();
+  return new Date(parsed).toLocaleString("en-US");
 }
 
 function formatJobStatus(value: string | null | undefined): string {
@@ -50,13 +51,13 @@ function normalizeProgress(value: number | null | undefined): number {
 
 function directApiErrorLabel(errorCode: string | null): string {
   const labels: Record<string, string> = {
-    llm_initialization_failed: "模型客户端初始化失败",
-    llm_unavailable: "模型或 API Key 不可用",
-    llm_invoke_failed: "模型调用失败",
-    invalid_model_json: "模型返回的 JSON 格式无效",
-    missing_markdown: "模型返回结果缺少正文",
+    llm_initialization_failed: "The model client could not start.",
+    llm_unavailable: "The model or API key is unavailable.",
+    llm_invoke_failed: "The model request failed.",
+    invalid_model_json: "The model returned invalid JSON.",
+    missing_markdown: "The model returned no article text.",
   };
-  return errorCode ? labels[errorCode] || errorCode : "原因未记录";
+  return (errorCode && Object.hasOwn(labels, errorCode) ? labels[errorCode] : undefined) || "The failure reason is unavailable.";
 }
 
 function renderEssayMarkdown(
@@ -117,6 +118,7 @@ export default function AnalysisView({
   const runningProgress = normalizeProgress(runningJob?.progress);
 
   if (selectedAnswer) {
+    const directApiArticle = selectedAnswer.directApiArticle;
     const generateDateValue = formatGenerateDate(
       selectedAnswer.generatedAt ?? selectedJob?.finishedAt ?? null
     );
@@ -242,7 +244,7 @@ export default function AnalysisView({
 
           {selectedAnswer.selectionWarning && (
             <div className="mb-8 p-4 bg-amber-50 border border-amber-300 rounded-sm text-sm text-amber-800">
-              Fallback Warning: {selectedAnswer.selectionWarning}
+              Fallback Warning: {englishUiMessage(selectedAnswer.selectionWarning, "Skill selection used the fallback rules.")}
             </div>
           )}
 
@@ -250,52 +252,52 @@ export default function AnalysisView({
             {renderEssayMarkdown(selectedAnswer.answer.markdown)}
           </article>
 
-          {selectedAnswer.directApiArticle && (
+          {directApiArticle && (
             <section className="mt-16 pt-10 border-t border-outline-variant/15 mb-20">
               <div className="max-w-4xl">
                 <span className="block font-label text-[10px] uppercase tracking-[0.2em] text-secondary mb-4 font-bold">
                   Direct API Output
                 </span>
                 <h3 className="font-headline text-3xl lg:text-4xl font-bold text-on-surface mb-4 leading-tight">
-                  {selectedAnswer.directApiArticle.status === "fallback"
-                    ? "纯单次 API 降级内容"
-                    : "纯单次 API 生成结果"}
+                  {directApiArticle.status === "fallback"
+                    ? "Single-Call API Result Unavailable"
+                    : "Single-Call API Result"}
                 </h3>
-                {selectedAnswer.directApiArticle.status === "fallback" ? (
+                {directApiArticle.status === "fallback" ? (
                   <div className="mb-10 border border-amber-300 bg-amber-50 px-5 py-4 text-sm leading-relaxed text-amber-900">
-                    Direct API 本次没有正常生成文章。以下内容是后端降级说明，不是模型本次生成的回答。
-                    <span className="mt-2 block font-mono text-xs">
-                      错误原因：{directApiErrorLabel(selectedAnswer.directApiArticle.errorCode)}
-                    </span>
+                    {directApiErrorLabel(directApiArticle.errorCode)}
                   </div>
-                ) : selectedAnswer.directApiArticle.status === "unknown" ? (
+                ) : directApiArticle.status === "unknown" ? (
                   <div className="mb-10 border border-outline-variant/20 bg-surface-container-low px-5 py-4 text-sm leading-relaxed text-secondary">
-                    这是一条历史记录，生成时尚未保存 Direct API 状态，无法确认是否使用了降级内容。
+                    This older record has no generation status, so the source of the text below is unverified.
                   </div>
                 ) : (
                   <p className="font-body text-base text-secondary leading-relaxed mb-10">
-                    以下内容展示同一问题下，直接单次调用模型生成的文章结果。
-                    {selectedAnswer.directApiArticle.modelName && (
+                    The model answered the same question in a single call.
+                    {directApiArticle.modelName && (
                       <span className="mt-2 block">
-                        {selectedAnswer.modelName && `技能回答由 ${selectedAnswer.modelName} 生成。`}
-                        {`纯 API 对照由 ${selectedAnswer.directApiArticle.modelName} 生成。`}
+                        {selectedAnswer.modelName && `The skill-guided answer was generated by ${selectedAnswer.modelName}. `}
+                        {`The direct API answer was generated by ${directApiArticle.modelName}.`}
                       </span>
                     )}
                   </p>
                 )}
 
-                {selectedAnswer.directApiArticle.title && (
-                  <h4 className="font-headline text-2xl font-bold text-on-surface mb-6 leading-snug">
-                    {selectedAnswer.directApiArticle.title}
-                  </h4>
+                {directApiArticle.status !== "fallback" && (
+                  <>
+                    {directApiArticle.title && (
+                      <h4 className="font-headline text-2xl font-bold text-on-surface mb-6 leading-snug">
+                        {directApiArticle.title}
+                      </h4>
+                    )}
+                    <article className="prose prose-slate max-w-none">
+                      {renderEssayMarkdown(directApiArticle.markdown, {
+                        muted: true,
+                        headingLevel: "h3",
+                      })}
+                    </article>
+                  </>
                 )}
-
-                <article className="prose prose-slate max-w-none">
-                  {renderEssayMarkdown(selectedAnswer.directApiArticle.markdown, {
-                    muted: true,
-                    headingLevel: "h3",
-                  })}
-                </article>
               </div>
             </section>
           )}
@@ -435,7 +437,7 @@ export default function AnalysisView({
               <div className="bg-surface-container-lowest border border-outline-variant/20 rounded-sm px-4 py-3 text-sm text-secondary">
                 {runningJob.status === "success"
                   ? "Generation completed. Loading result..."
-                  : `Generation ${runningJob.status}. ${runningJob.errorMessage || ""}`.trim()}
+                  : `Generation ${runningJob.status}. ${runningJob.errorMessage ? englishUiMessage(runningJob.errorMessage, "The model could not complete the request.") : ""}`.trim()}
               </div>
             )}
 
