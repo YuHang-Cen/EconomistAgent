@@ -24,18 +24,22 @@ function asStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === "string");
 }
 
-function parseOptionalArticle(value: unknown): AnswerVM["directApiArticle"] {
+function parseOptionalArticle(value: unknown, query: string): AnswerVM["directApiArticle"] {
   if (!isRecord(value)) return null;
   const markdown = asString(value.markdown) || "";
   if (!markdown) return null;
   const rawStatus = asString(value.status);
-  const status =
+  const title = asString(value.title) || "";
+  // Before generation status was saved, the Chinese fallback echoed the query with this fixed text.
+  const legacyFallback = !rawStatus && title === "单次 API 生成结果" &&
+    markdown.startsWith(`${query} 这个问题如果只做一次直接生成，通常会先给出一个总体判断`);
+  const status = legacyFallback ? "fallback" :
     rawStatus === "generated" || rawStatus === "fallback" ? rawStatus : "unknown";
   return {
     status,
     errorCode: asString(value.errorCode ?? value.error_code),
     modelName: asString(value.modelName ?? value.model_name),
-    title: asString(value.title) || "",
+    title,
     markdown,
   };
 }
@@ -73,6 +77,7 @@ export function parseAnswerJson(content: unknown): AnswerVM {
   if (!isRecord(answer)) {
     throw new Error("answer_json.answer is invalid");
   }
+  const query = asString(content.query) || "";
 
   const selectedSkillIndices = asNumberArray(
     content.selectedSkillIndices ?? content.selected_skill_indices
@@ -88,7 +93,7 @@ export function parseAnswerJson(content: unknown): AnswerVM {
   );
 
   return {
-    query: asString(content.query) || "",
+    query,
     generatedAt: asIsoDatetime(content.generatedAt ?? content.generated_at),
     modelName: asString(content.modelName ?? content.model_name),
     apiBase: asString(content.apiBase ?? content.api_base),
@@ -114,7 +119,8 @@ export function parseAnswerJson(content: unknown): AnswerVM {
       markdown: asString(answer.markdown) || "",
     },
     directApiArticle: parseOptionalArticle(
-      content.directApiArticle ?? content.direct_api_article
+      content.directApiArticle ?? content.direct_api_article,
+      query
     ),
   };
 }
